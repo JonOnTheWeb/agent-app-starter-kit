@@ -1,0 +1,102 @@
+# .github/workflows/release.yml
+#
+# Builds installers for macOS and Windows and attaches them to the workflow run as
+# artefacts. It is disabled by default: the only trigger is a manual `workflow_dispatch`,
+# and it produces unsigned builds unless the signing credentials below are configured.
+#
+# This workflow NEVER publishes. There is no step that creates a GitHub release, uploads
+# to a store, or pushes anything back to the repository, and `npm run package` passes
+# `--publish never` to electron-builder. Someone downloads the artefacts, tests them on a
+# real machine, and publishes by hand. Automating that step is a deliberate decision to
+# make later, with signing in place, not a default.
+#
+# Read docs/publishing.md before enabling any of the commented lines. Signing costs money
+# on both platforms and cannot be set up from inside this repository.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, for example 0.1.0. Must match "version" in package.json.'
+        required: true
+        type: string
+
+  # To build automatically when a version tag is pushed, remove the leading "# " from the
+  # three lines below. Only do this once signing is configured, because an unsigned build
+  # attached to a tag looks like a release and behaves like an unsigned download.
+  #
+  # push:
+  #   tags:
+  #     - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    env:
+      # Do not search the runner's keychain for a signing identity. Without this,
+      # electron-builder can pick up an unrelated certificate on a self-hosted runner.
+      # Unsigned is the default and is what this workflow produces until the values below
+      # are set. docs/publishing.md explains each one.
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      # macOS code signing. A Developer ID Application certificate exported as a
+      # base64-encoded .p12, stored as a repository secret, and the password used when
+      # exporting it. Requires Apple Developer Program membership.
+      # CSC_LINK: ${{ secrets.CSC_LINK }}
+      # CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+
+      # macOS notarisation. The Apple ID that owns the developer account, an app-specific
+      # password generated for it (never the account password), and the ten-character
+      # team identifier. Also set `notarize: true` under `mac` in electron-builder.yml.
+      # APPLE_ID: ${{ secrets.APPLE_ID }}
+      # APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      # APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      # Windows code signing has no environment variable to fill in here. Since June 2023
+      # the private key must live on certified hardware or in a cloud signing service, so
+      # a .pfx file cannot be used. Configure the signing service under `win` in
+      # electron-builder.yml as described in docs/publishing.md.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the requested version matches package.json
+        # Runs under Node rather than a shell script so the same line works on macOS and
+        # Windows runners. Skipped when the tag trigger is enabled and no input is given.
+        if: ${{ inputs.version != '' }}
+        run: node -e "const v = require('./package.json').version; if (v !== process.env.RELEASE_VERSION) { console.error('package.json is at version ' + v + ' but the workflow was asked to build ' + process.env.RELEASE_VERSION); process.exit(1); }"
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+
+      - name: Package
+        run: npm run package
+
+      - name: Upload installers as workflow artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          # Falls back to the tag name if the push trigger above has been enabled.
+          name: ${{ matrix.os }}-${{ inputs.version || github.ref_name }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+          if-no-files-found: error

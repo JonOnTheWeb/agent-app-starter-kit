@@ -1,0 +1,45 @@
+# .github/workflows/verify.yml
+#
+# Runs `npm run verify` (typecheck, lint, unit tests, security invariant tests) on every
+# push and pull request, on Linux and Windows. This is the same command an agent runs
+# locally, so a green run here means the same thing as a green run on a laptop.
+#
+# The workflow never launches Electron and never publishes anything. It needs read access
+# to the repository and nothing else.
+
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # Let the other platform finish so a failure on one does not hide a failure on the other.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # Verification runs entirely in Node and never starts Electron, so the
+          # platform binary that Electron's postinstall step downloads is not needed.
+          # Skipping it saves a large download on every run, which is slow on CI runners.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - name: Verify
+        run: npm run verify

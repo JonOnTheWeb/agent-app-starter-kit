@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  src/renderer/index.html
+
+  The renderer's only page. Vite injects the bundle at the script tag below. It must never
+  contain inline scripts, styles or on* handler attributes: the Content Security Policy
+  blocks them, and they fail silently in production.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent App Starter Kit</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

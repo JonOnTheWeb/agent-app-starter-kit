@@ -1,0 +1,44 @@
+# electron-builder.yml
+#
+# Packaging configuration for `npm run package`. Produces an unsigned installer for the
+# platform you run it on. Signing and notarisation are opt-in and documented in
+# docs/publishing.md, because both cost money and neither can be automated for you.
+#
+# appId and productName are duplicated from app.config.ts on purpose: electron-builder
+# reads YAML, not TypeScript. Keep them in step.
+
+appId: com.jonathonlucas.agent-app-starter-kit
+productName: Agent App Starter Kit
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+asar: true
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+    - zip
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Notarisation is off. Enabling it requires an Apple Developer account. See
+  # docs/publishing.md before changing this.
+  notarize: false
+dmg:
+  artifactName: ${name}-${version}-mac.${ext}
+
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ${name}-${version}-setup.${ext}
+
+# Never publish from a local build. Releases go through .github/workflows/release.yml.
+publish: null

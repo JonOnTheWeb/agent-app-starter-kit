@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+release/
+.eslintcache
+*.tsbuildinfo
+
+# Local environment and credentials. Secrets live in the OS keychain via safeStorage,
+# never in files tracked here. These patterns are a backstop, not the mechanism.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.keystore
+
+# Application data written at runtime (only relevant if someone points userData here)
+userData/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

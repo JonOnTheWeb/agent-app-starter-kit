@@ -1,0 +1,53 @@
+{
+  "name": "agent-app-starter-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A template for local desktop applications on Windows and macOS, built to be extended by an AI coding agent.",
+  "license": "MIT",
+  "author": "Jonathon Lucas",
+  "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
+    "lint": "eslint .",
+    "test": "vitest run tests/unit",
+    "test:security": "vitest run tests/security-invariants.test.ts",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run test:security",
+    "package": "electron-vite build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.37.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwind-merge": "3.6.0",
+    "zod": "4.5.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "44.0.0",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.5",
+    "fast-glob": "3.3.3",
+    "globals": "17.11.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.68.0",
+    "vite": "7.3.6",
+    "vitest": "4.1.11"
+  }
+}
